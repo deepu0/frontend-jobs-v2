@@ -1,8 +1,8 @@
 const { createClient } = require('@supabase/supabase-js');
 
 const supabase = createClient(
-  'https://zhzhqdljwzviqfwvekbe.supabase.co',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoemhxZGxqd3p2aXFmd3Zla2JlIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MDc3OTM1MywiZXhwIjoyMDg2MzU1MzUzfQ.HgjSH1Bu_xgD4fQrbZtjf7LWJPApSR8471GCZD4am6Q',
+  process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://uahkqkxdyfuckiqpssyt.supabase.co',
+  process.env.SUPABASE_SERVICE_ROLE_KEY,
   {
     db: { schema: 'public' }
   }
@@ -32,7 +32,7 @@ async function setup() {
 
   if (tableError) {
     console.log('Table error:', tableError.message);
-    
+
     // Try direct insert (table might already exist)
     await addJobs();
   } else {
@@ -118,7 +118,7 @@ async function addJobs() {
   ];
 
   console.log('\nAdding 6 jobs...');
-  
+
   for (const job of jobs) {
     const { error } = await supabase
       .from('jobs')
