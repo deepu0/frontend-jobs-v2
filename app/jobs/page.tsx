@@ -1,8 +1,10 @@
-import { Search, MapPin, Building2, ExternalLink } from "lucide-react";
+import { MapPin, Building2, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { Metadata } from "next";
-import { supabase, Job } from "@/lib/supabase";
+
 import Navbar from "../components/Navbar";
+import SearchInput from "../components/SearchInput";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "All Frontend Jobs",
@@ -24,13 +26,23 @@ export const metadata: Metadata = {
   }
 };
 
-async function getJobs() {
-  const { data: jobs, error } = await supabase
+import { createClient } from "@/lib/supabase/server";
+
+async function getJobs(query?: string) {
+  const supabase = await createClient();
+  let supabaseQuery = supabase
     .from("jobs")
     .select("*")
     .eq("status", "published")
     .order("published_at", { ascending: false })
     .limit(50);
+
+  if (query) {
+    // Search in title, company, and skills array
+    supabaseQuery = supabaseQuery.or(`title.ilike.%${query}%,company.ilike.%${query}%,skills.cs.{${query}}`);
+  }
+
+  const { data: jobs, error } = await supabaseQuery;
 
   if (error) {
     console.error("Error fetching jobs:", error);
@@ -40,8 +52,13 @@ async function getJobs() {
   return jobs || [];
 }
 
-export default async function JobsPage() {
-  const jobs = await getJobs();
+export default async function JobsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
+  const jobs = await getJobs(q);
 
   return (
     <div className="min-h-screen bg-background">
@@ -49,22 +66,22 @@ export default async function JobsPage() {
       <Navbar />
 
       {/* Header */}
-      <div className="border-b border-border">
+      <div className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-[64px] z-10">
         <div className="max-w-7xl mx-auto px-4 py-8">
-          <h1 className="text-3xl font-bold text-foreground mb-4">All Frontend Jobs</h1>
-          <p className="text-muted-foreground">
-            {jobs.length} open positions at top product companies
-          </p>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <h1 className="text-3xl font-bold text-foreground mb-4">All Frontend Jobs</h1>
+              <p className="text-muted-foreground">
+                {jobs.length} {jobs.length === 1 ? 'position' : 'positions'} found
+                {q && <span> for "<strong>{q}</strong>"</span>}
+              </p>
+            </div>
 
-          {/* Search */}
-          <div className="mt-6 max-w-xl">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <input
-                type="text"
-                placeholder="Search jobs..."
-                className="w-full h-12 pl-12 pr-4 bg-card border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-              />
+            {/* Search */}
+            <div className="w-full max-w-xl">
+              <Suspense fallback={<div className="h-12 w-full bg-secondary animate-pulse rounded-xl" />}>
+                <SearchInput />
+              </Suspense>
             </div>
           </div>
         </div>
@@ -80,7 +97,7 @@ export default async function JobsPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {jobs.map((job) => (
+            {jobs.map((job: any) => (
               <div
                 key={job.id}
                 className="job-card group bg-card border border-border rounded-xl p-6"

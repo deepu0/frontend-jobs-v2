@@ -4,8 +4,8 @@
 
 const { createClient } = require('@supabase/supabase-js');
 
-const supabaseUrl = 'https://zhzhqdljwzviqfwvekbe.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoemhxZGxqd3p2aXFmd3Zla2JlIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MDc3OTM1MywiZXhwIjoyMDg2MzU1MzUzfQ.HgjSH1Bu_xgD4fQrbZtjf7LWJPApSR8471GCZD4am6Q';
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
@@ -86,7 +86,7 @@ const jobs = [
 
 async function seedJobs() {
   console.log('Adding 6 demo jobs...\n');
-  
+
   for (const job of jobs) {
     const jobData = {
       ...job,
@@ -94,7 +94,7 @@ async function seedJobs() {
       scraped_at: new Date().toISOString(),
       published_at: new Date().toISOString(),
     };
-    
+
     const { data, error } = await supabase
       .from('jobs')
       .insert([jobData])

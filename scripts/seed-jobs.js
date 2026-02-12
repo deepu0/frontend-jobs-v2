@@ -4,8 +4,9 @@
 
 const { createClient } = require('@supabase/supabase-js');
 
-const supabaseUrl = 'https://zhzhqdljwzviqfwvekbe.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoemhxZGxqd3p2aXFmd3Zla2JlIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MDc3OTM1MywiZXhwIjoyMDg2MzU1MzUzfQ.HgjSH1Bu_xgD4fQrbZtjf7LWJPApSR8471GCZD4am6Q';
+// Use environment variables or update these to your new project credentials
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://uahkqkxdyfuckiqpssyt.supabase.co';
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
@@ -157,8 +158,11 @@ const jobs = [
 ];
 
 async function seedJobs() {
-  console.log('Adding demo jobs...\n');
-  
+  console.log('Cleaning up existing jobs...\n');
+  await supabase.from('jobs').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+
+  console.log('\nAdding rich demo jobs...\n');
+
   for (const job of jobs) {
     const { data, error } = await supabase
       .from('jobs')
@@ -167,6 +171,13 @@ async function seedJobs() {
         posted_at: new Date().toISOString(),
         scraped_at: new Date().toISOString(),
         published_at: new Date().toISOString(),
+        // Add new schema fields
+        submitter_email: 'admin@frontendjunction.com',
+        submitter_type: 'admin',
+        submission_method: 'manual',
+        submitted_at: new Date().toISOString(),
+        is_featured: false,
+        payment_status: 'free',
       }])
       .select();
 
@@ -177,7 +188,7 @@ async function seedJobs() {
     }
   }
 
-  console.log('\n🎉 Done! 6 jobs added.');
+  console.log('\n🎉 Done! Seeding complete.');
 }
 
 seedJobs().catch(console.error);

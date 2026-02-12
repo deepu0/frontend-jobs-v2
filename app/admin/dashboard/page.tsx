@@ -2,21 +2,15 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { 
-  Check, 
-  X, 
-  ExternalLink, 
-  Loader2, 
-  Mail, 
-  User, 
+import {
+  Loader2,
+  User,
   Clock,
-  FileText,
-  Link as LinkIcon,
-  AlertCircle,
   CheckCircle2,
   Filter,
   Menu,
-  X as XIcon
+  X as XIcon,
+  ChevronLeft
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -43,11 +37,8 @@ export default function AdminDashboard() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({ pending: 0, published: 0, total: 0 });
-  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
-  const [reviewNotes, setReviewNotes] = useState("");
-  const [actionLoading, setActionLoading] = useState(false);
-  const [filter, setFilter] = useState<"all" | "auto" | "manual">("all");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [filter, setFilter] = useState<"all" | "auto" | "manual">("all");
 
   useEffect(() => {
     fetchData();
@@ -55,7 +46,7 @@ export default function AdminDashboard() {
 
   async function fetchData() {
     setLoading(true);
-    
+
     // Fetch pending jobs
     const { data: jobsData, error: jobsError } = await supabase
       .from("jobs")
@@ -91,48 +82,7 @@ export default function AdminDashboard() {
     setLoading(false);
   }
 
-  async function handleApprove(jobId: string) {
-    setActionLoading(true);
-    
-    const { error } = await supabase
-      .from("jobs")
-      .update({
-        status: "published",
-        published_at: new Date().toISOString(),
-        review_notes: reviewNotes,
-      })
-      .eq("id", jobId);
 
-    if (!error) {
-      setJobs(jobs.filter((j) => j.id !== jobId));
-      setSelectedJob(null);
-      setReviewNotes("");
-      fetchData();
-    }
-
-    setActionLoading(false);
-  }
-
-  async function handleReject(jobId: string) {
-    setActionLoading(true);
-    
-    const { error } = await supabase
-      .from("jobs")
-      .update({
-        status: "rejected",
-        review_notes: reviewNotes,
-      })
-      .eq("id", jobId);
-
-    if (!error) {
-      setJobs(jobs.filter((j) => j.id !== jobId));
-      setSelectedJob(null);
-      setReviewNotes("");
-      fetchData();
-    }
-
-    setActionLoading(false);
-  }
 
   const filteredJobs = jobs.filter((job) => {
     if (filter === "all") return true;
@@ -157,7 +107,7 @@ export default function AdminDashboard() {
               <span className="sm:hidden">FJ</span>
               <span className="hidden sm:inline">Frontend Jobs</span>
             </Link>
-            
+
             {/* Desktop Nav */}
             <div className="hidden md:flex items-center gap-6">
               <span className="text-sm text-muted-foreground">Admin Dashboard</span>
@@ -179,8 +129,8 @@ export default function AdminDashboard() {
           <div className={`md:hidden overflow-hidden transition-all duration-200 ${mobileMenuOpen ? "max-h-32" : "max-h-0"}`}>
             <div className="py-3 border-t border-border space-y-1">
               <div className="px-4 py-2 text-sm text-muted-foreground">Admin Dashboard</div>
-              <Link 
-                href="/" 
+              <Link
+                href="/"
                 className="block px-4 py-2 text-primary hover:bg-secondary rounded-lg"
                 onClick={() => setMobileMenuOpen(false)}
               >
@@ -218,7 +168,7 @@ export default function AdminDashboard() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold">Review Queue</h1>
-          
+
           <div className="flex items-center gap-2">
             <Filter className="h-4 w-4 text-muted-foreground" />
             <select
@@ -242,23 +192,23 @@ export default function AdminDashboard() {
         ) : (
           <div className="space-y-4">
             {filteredJobs.map((job) => (
-              <div
+              <Link
                 key={job.id}
-                className={`bg-card border rounded-xl p-6 cursor-pointer transition-all ${
-                  selectedJob?.id === job.id 
-                    ? "border-primary ring-1 ring-primary" 
-                    : "border-border hover:border-primary/50"
-                }`}
-                onClick={() => setSelectedJob(selectedJob?.id === job.id ? null : job)}
+                href={`/admin/jobs/${job.id}`}
+                className="block bg-card border border-border rounded-xl p-6 hover:border-primary/50 transition-all hover:shadow-md group"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center">
-                        <span className="text-lg font-bold">{job.company.charAt(0)}</span>
+                      <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center group-hover:bg-primary/10 transition-colors">
+                        <span className="text-lg font-bold group-hover:text-primary transition-colors">
+                          {job.company.charAt(0)}
+                        </span>
                       </div>
                       <div>
-                        <h2 className="text-lg font-semibold">{job.title}</h2>
+                        <h2 className="text-lg font-semibold group-hover:text-primary transition-colors">
+                          {job.title}
+                        </h2>
                         <p className="text-sm text-muted-foreground">
                           {job.company} • {job.location}
                         </p>
@@ -268,117 +218,28 @@ export default function AdminDashboard() {
                     <div className="flex items-center gap-4 mt-3 text-sm text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <User className="h-3 w-3" />
-                        {job.submitter_name || job.submitter_email}
+                        {job.submitter_name || job.submitter_email || 'Anonymous'}
                       </span>
                       <span className="flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         {new Date(job.submitted_at).toLocaleDateString()}
                       </span>
-                      <span className={`px-2 py-0.5 rounded text-xs ${
-                        job.submission_method === 'url_scrape' 
-                          ? 'bg-primary/10 text-primary' 
-                          : 'bg-secondary text-muted-foreground'
-                      }`}>
+                      <span className={`px-2 py-0.5 rounded text-xs ${job.submission_method === 'url_scrape'
+                        ? 'bg-primary/10 text-primary'
+                        : 'bg-secondary text-muted-foreground'
+                        }`}>
                         {job.submission_method === 'url_scrape' ? 'Auto' : 'Manual'}
                       </span>
                     </div>
-
-                    {selectedJob?.id === job.id && (
-                      <div className="mt-6 space-y-4 border-t border-border pt-4">
-                        <div className="grid md:grid-cols-2 gap-4">
-                          <div>
-                            <h4 className="font-medium mb-2 flex items-center gap-2">
-                              <FileText className="h-4 w-4 text-primary" />
-                              Description
-                            </h4>
-                            <div className="text-sm text-muted-foreground bg-secondary/50 rounded-lg p-4 max-h-40 overflow-y-auto">
-                              {job.description}
-                            </div>
-                          </div>
-                          
-                          <div>
-                            <h4 className="font-medium mb-2">Requirements</h4>
-                            <ul className="text-sm text-muted-foreground space-y-1">
-                              {job.requirements?.map((req, i) => (
-                                <li key={i}>• {req}</li>
-                              )) || <li>No requirements listed</li>}
-                            </ul>
-                          </div>
-                        </div>
-
-                        {job.skills?.length > 0 && (
-                          <div>
-                            <h4 className="font-medium mb-2">Skills</h4>
-                            <div className="flex flex-wrap gap-2">
-                              {job.skills.map((skill) => (
-                                <span key={skill} className="px-2 py-1 bg-secondary rounded text-xs">
-                                  {skill}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {job.source_url && (
-                          <div>
-                            <Link 
-                              href={job.source_url} 
-                              target="_blank"
-                              className="text-sm text-primary hover:underline flex items-center gap-1"
-                            >
-                              <LinkIcon className="h-3 w-3" />
-                              View Original Source
-                            </Link>
-                          </div>
-                        )}
-
-                        <div>
-                          <label className="block text-sm font-medium mb-2">Review Notes (optional)</label>
-                          <textarea
-                            value={reviewNotes}
-                            onChange={(e) => setReviewNotes(e.target.value)}
-                            placeholder="Add notes about this submission..."
-                            className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm resize-none"
-                            rows={2}
-                          />
-                        </div>
-
-                        <div className="flex gap-3 pt-2">
-                          <button
-                            onClick={() => handleApprove(job.id)}
-                            disabled={actionLoading}
-                            className="flex-1 h-11 bg-primary text-primary-foreground rounded-lg font-medium flex items-center justify-center gap-2 disabled:opacity-50"
-                          >
-                            {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                            Approve & Publish
-                          </button>
-                          
-                          <button
-                            onClick={() => handleReject(job.id)}
-                            disabled={actionLoading}
-                            className="flex-1 h-11 bg-destructive text-destructive-foreground rounded-lg font-medium flex items-center justify-center gap-2 disabled:opacity-50"
-                          >
-                            {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
-                            Reject
-                          </button>
-                        </div>
-                      </div>
-                    )}
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Link
-                      href={job.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="p-2 text-muted-foreground hover:text-foreground"
-                    >
-                      <ExternalLink className="h-5 w-5" />
-                    </Link>
+                    <div className="p-2 text-muted-foreground group-hover:text-primary transition-colors">
+                      <ChevronLeft className="h-5 w-5 rotate-180" />
+                    </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}
