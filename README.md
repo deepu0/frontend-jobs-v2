@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OnlyFrontendJobs v2
+
+The largest curated job board for frontend developers in India. Auto-scraped, always fresh, zero noise.
+
+**Live at [onlyfrontendjobs.com](https://onlyfrontendjobs.com)**
+
+## Features
+
+- **100+ Active Positions** — React, Vue, Angular, and JavaScript jobs at leading product companies
+- **Auto-Scraping Pipeline** — Jobs are automatically scraped and deduplicated from multiple sources
+- **Smart Search** — Filter by tech stack, company, location, experience level
+- **SEO Optimized** — Sitemap, robots.txt, OpenGraph images, structured data
+- **E2E Tested** — Playwright tests for critical job search flows
+- **API Tested** — Jest unit tests for backend endpoints
+
+## Tech Stack
+
+- **Framework:** Next.js 15 (App Router)
+- **Language:** TypeScript
+- **Database:** Supabase (PostgreSQL)
+- **Styling:** Tailwind CSS
+- **Testing:** Playwright (E2E) + Jest (Unit)
+- **Deployment:** Vercel
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+# Clone
+git clone https://github.com/deepu0/frontend-jobs-v2.git
+cd frontend-jobs-v2
+
+# Install
+npm install
+
+# Set up env vars
+# NEXT_PUBLIC_SUPABASE_URL=your_url
+# NEXT_PUBLIC_SUPABASE_ANON_KEY=your_key
+
+# Run
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev        # Development server
+npm run build      # Production build
+npm run lint       # ESLint
+npx playwright test  # E2E tests
+npm test           # Unit tests
+```
 
-## Learn More
+## Related
 
-To learn more about Next.js, take a look at the following resources:
+- [Frontend Junction](https://github.com/deepu0/frontend-junction) — Interview experiences and career resources
+- [OnlyFrontendJobs v1](https://github.com/deepu0/frontend-jobs-india) — Previous version
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT © [Deepak Sharma](https://github.com/deepu0)
